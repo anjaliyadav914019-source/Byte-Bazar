@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Byte Bazaar – Mini E-Commerce App</title>
+<meta name="claude:search" content="A small online shop for developer and student gear. Browse products, filter by category, add items to a cart, change quantities, see item count and total price in rupees, and preview checkout in a modal. Similar to a beginner shopping cart project.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f1f6f4;--surface:#fff;--ink:#12201f;--muted:#5b6c6a;--line:#d5e1de;--brand:#0f4c4a;--brand-ink:#fff;--accent:#f2b705;--tile:#e4efec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1615;--surface:#142423;--ink:#e8f2f0;--muted:#93aaa6;--line:#254240;--brand:#3fb8ae;--brand-ink:#06201e;--tile:#1c3331}}
+:root[data-theme="dark"]{--bg:#0c1615;--surface:#142423;--ink:#e8f2f0;--muted:#93aaa6;--line:#254240;--brand:#3fb8ae;--brand-ink:#06201e;--tile:#1c3331}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;margin:0;line-height:1.15}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;max-width:1000px;margin:0 auto}
+header h1{font-size:1.5rem;font-weight:800}
+.cartbtn{display:flex;align-items:center;gap:8px;background:var(--brand);color:var(--brand-ink);border:0;border-radius:12px;padding:10px 16px;font:700 1rem "DM Sans",sans-serif;cursor:pointer}
+.cartbtn .n{background:var(--accent);color:#12201f;border-radius:99px;min-width:24px;padding:0 7px;text-align:center;font-size:.85rem}
+main{max-width:1000px;margin:0 auto;padding:0 20px 40px}
+.intro{margin:8px 0 18px;color:var(--muted);max-width:52ch}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:7px 14px;font:500 .9rem "DM Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pic{background:var(--tile);height:120px;display:grid;place-items:center;font-size:3.4rem}
+.body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{font-size:1.05rem}
+.body p{margin:0;color:var(--muted);font-size:.9rem;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.price{font-weight:700}
+.add{border:2px solid var(--brand);background:transparent;color:var(--brand);border-radius:10px;padding:6px 12px;font:700 .9rem "DM Sans",sans-serif;cursor:pointer}
+.add:hover{background:var(--brand);color:var(--brand-ink)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+aside{position:fixed;top:0;right:0;bottom:0;width:min(380px,100%);background:var(--surface);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;z-index:20;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+aside.open{transform:none}
+.ahead{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.x{border:0;background:var(--tile);color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+#items{flex:1;overflow:auto;padding:8px 18px}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item .e{font-size:1.8rem;background:var(--tile);border-radius:10px;width:48px;height:48px;display:grid;place-items:center}
+.item .t{flex:1;min-width:0}.item .t b{display:block}.item .t span{color:var(--muted);font-size:.85rem}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:1rem}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+.foot{padding:16px 18px;border-top:1px solid var(--line);display:grid;gap:8px}
+.sum{display:flex;justify-content:space-between}.sum.big{font-weight:800;font-size:1.2rem}
+.primary{background:var(--brand);color:var(--brand-ink);border:0;border-radius:12px;padding:12px;font:700 1rem "DM Sans",sans-serif;cursor:pointer}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:15}
+.scrim.show{display:block}
+.modal{position:fixed;inset:0;display:none;place-items:center;z-index:30;padding:16px}
+.modal.show{display:grid}
+.sheet{background:var(--surface);border-radius:16px;padding:22px;width:min(420px,100%);max-height:90vh;overflow:auto;border:1px solid var(--line)}
+.sheet h2{font-size:1.4rem;margin-bottom:12px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ok{text-align:center;padding:10px 0}.ok .big{font-size:3rem}
+@media (prefers-reduced-motion:reduce){aside{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Byte Bazaar</h1>
+  <button class="cartbtn" id="openCart" aria-label="Open cart">🛒 Cart <span class="n" id="count">0</span></button>
+</header>
+<main>
+  <p class="intro">Gear for students who code. Add what you need, check your total, and preview your order.</p>
+  <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside id="cart" aria-label="Shopping cart">
+  <div class="ahead"><h2>Your cart</h2><button class="x" id="closeCart" aria-label="Close cart">✕</button></div>
+  <div id="items"></div>
+  <div class="foot">
+    <div class="sum"><span>Items</span><span id="sumCount">0</span></div>
+    <div class="sum big"><span>Total</span><span id="sumTotal">₹0</span></div>
+    <button class="primary" id="checkout" disabled>Preview checkout</button>
+    <button class="link" id="clear">Clear cart</button>
+  </div>
+</aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+// 1. Product data (JS objects) – edit this array to change the shop
+const products = [
+  {id:1, name:"Mechanical Keyboard", cat:"Desk", price:3499, emoji:"⌨️", desc:"Tactile switches, compact 75% layout."},
+  {id:2, name:"Laptop Stand", cat:"Desk", price:1299, emoji:"💻", desc:"Foldable aluminium stand, 6 heights."},
+  {id:3, name:"Code Mug", cat:"Fun", price:399, emoji:"☕", desc:"Heat-reveal mug that prints a hello world."},
+  {id:4, name:"Sticker Pack", cat:"Fun", price:249, emoji:"🏷️", desc:"30 waterproof stickers for your laptop."},
+  {id:5, name:"Dotted Notebook", cat:"Study", price:299, emoji:"📓", desc:"A5, 160 pages, lies flat for diagrams."},
+  {id:6, name:"Gel Pen Set", cat:"Study", price:179, emoji:"🖊️", desc:"Five colours for notes and mind maps."},
+  {id:7, name:"Wireless Mouse", cat:"Desk", price:899, emoji:"🖱️", desc:"Silent clicks, 12-month battery."},
+  {id:8, name:"Noise-Cancel Earbuds", cat:"Study", price:2199, emoji:"🎧", desc:"Block out the hostel noise while you debug."}
+];
+
+// 2. State
+let cart = {};          // { productId: quantity }
+let filter = "All";
+
+const $ = id => document.getElementById(id);
+const rupee = n => "₹" + n.toLocaleString("en-IN");
+const find = id => products.find(p => p.id === id);
+
+// 3. Render the product grid and category chips
+function renderFilters(){
+  const cats = ["All", ...new Set(products.map(p => p.cat))];
+  $("filters").innerHTML = cats.map(c =>
+    `<button class="chip" aria-pressed="${c===filter}" data-cat="${c}">${c}</button>`).join("");
+}
+function renderGrid(){
+  const list = filter==="All" ? products : products.filter(p => p.cat===filter);
+  $("grid").innerHTML = list.map(p => `
+    <article class="card">
+      <div class="pic" aria-hidden="true">${p.emoji}</div>
+      <div class="body">
+        <h3>${p.name}</h3><p>${p.desc}</p>
+        <div class="row"><span class="price">${rupee(p.price)}</span>
+        <button class="add" data-add="${p.id}">Add to cart</button></div>
+      </div>
+    </article>`).join("");
+}
+
+// 4. Cart logic
+function totals(){
+  let count = 0, total = 0;
+  for (const id in cart){ count += cart[id]; total += cart[id] * find(+id).price; }
+  return {count, total};
+}
+function renderCart(){
+  const {count, total} = totals();
+  $("count").textContent = count;
+  $("sumCount").textContent = count;
+  $("sumTotal").textContent = rupee(total);
+  $("checkout").disabled = count === 0;
+  const ids = Object.keys(cart);
+  $("items").innerHTML = ids.length ? ids.map(id => {
+    const p = find(+id);
+    return `<div class="item">
+      <div class="e">${p.emoji}</div>
+      <div class="t"><b>${p.name}</b><span>${rupee(p.price)} each</span></div>
+      <div class="qty">
+        <button data-dec="${id}" aria-label="Remove one ${p.name}">−</button>
+        <span>${cart[id]}</span>
+        <button data-inc="${id}" aria-label="Add one ${p.name}">+</button>
+      </div></div>`;
+  }).join("") : `<div class="empty">Your cart is empty.<br>Add something from the shop.</div>`;
+}
+function add(id){ cart[id] = (cart[id] || 0) + 1; renderCart(); }
+function dec(id){ if(--cart[id] <= 0) delete cart[id]; renderCart(); }
+
+// 5. Drawer + modal
+function openCart(show){
+  $("cart").classList.toggle("open", show);
+  $("scrim").classList.toggle("show", show);
+}
+function openModal(html){ $("sheet").innerHTML = html; $("modal").classList.add("show"); }
+function closeModal(){ $("modal").classList.remove("show"); }
+
+function checkoutPreview(){
+  const {count, total} = totals();
+  const lines = Object.keys(cart).map(id => {
+    const p = find(+id);
+    return `<div class="line"><span>${p.emoji} ${p.name} × ${cart[id]}</span><span>${rupee(p.price*cart[id])}</span></div>`;
+  }).join("");
+  const delivery = total >= 999 ? 0 : 49;
+  openModal(`<h2 id="mTitle">Order preview</h2>${lines}
+    <div class="line"><span>Items (${count})</span><span>${rupee(total)}</span></div>
+    <div class="line"><span>Delivery</span><span>${delivery ? rupee(delivery) : "Free"}</span></div>
+    <div class="line" style="font-weight:800;font-size:1.1rem;border:0"><span>You pay</span><span>${rupee(total+delivery)}</span></div>
+    <p style="color:var(--muted);font-size:.85rem">Free delivery on orders of ₹999 or more. This is a demo, so no payment is taken.</p>
+    <div style="display:grid;gap:8px"><button class="primary" id="place">Place order</button><button class="link" id="back">Back to cart</button></div>`);
+}
+
+// 6. Events (one listener per area)
+$("filters").addEventListener("click", e => {
+  const c = e.target.dataset.cat; if(!c) return;
+  filter = c; renderFilters(); renderGrid();
+});
+$("grid").addEventListener("click", e => {
+  const id = e.target.dataset.add; if(id){ add(+id); }
+});
+$("items").addEventListener("click", e => {
+  if (e.target.dataset.inc) add(+e.target.dataset.inc);
+  if (e.target.dataset.dec) dec(+e.target.dataset.dec);
+});
+$("openCart").onclick = () => openCart(true);
+$("closeCart").onclick = $("scrim").onclick = () => openCart(false);
+$("clear").onclick = () => { cart = {}; renderCart(); };
+$("checkout").onclick = checkoutPreview;
+$("sheet").addEventListener("click", e => {
+  if (e.target.id === "back") closeModal();
+  if (e.target.id === "place"){
+    cart = {}; renderCart();
+    openModal(`<div class="ok"><div class="big">🎉</div><h2 id="mTitle">Order placed</h2><p>Thanks for shopping at Byte Bazaar. Your cart is now empty.</p><button class="primary" id="done" style="width:100%">Continue shopping</button></div>`);
+  }
+  if (e.target.id === "done"){ closeModal(); openCart(false); }
+});
+$("modal").addEventListener("click", e => { if(e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ closeModal(); openCart(false); } });
+
+renderFilters(); renderGrid(); renderCart();
+</script>
+</body>
+</html>
